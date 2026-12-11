@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schemas.macro-deck.app/plugin-manifest-v1.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.my-plugin",
+  "name": "My Plugin",
+  "version": "0.1.0",
+  "description": "A starter plugin for Macro Deck.",
+  "homepage": "https://github.com/your-name/my-plugin",
+  "repository": "https://github.com/your-name/my-plugin.git",
+  "icon": "Assets/icon.png",
+  "entrypoints": {
+    "win-x64": {
+      "executable": "runtimes/win-x64/MyPlugin.dll",
+      "runtime": { "kind": "FrameworkDependent", "dotnetVersion": "10.0" }
+    },
+    "osx-arm64": {
+      "executable": "runtimes/osx-arm64/MyPlugin.dll",
+      "runtime": { "kind": "FrameworkDependent", "dotnetVersion": "10.0" }
+    }
+  },
+  "publisher": {
+    "name": "Your Name"
+  },
+  "license": "MIT",
+  "permissions": [
+    "host:variables",
+    "host:config"
+  ],
+  "compatibility": {
+    "macroDeck": ">=3.0.0"
+  },
+  "ai": {
+    "interaction": false,
+    "generatedContent": false,
+    "generatedAssets": false,
+    "services": []
+  }
+}

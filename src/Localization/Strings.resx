@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The default-language file. Every translation is checked against it and the fallback chain ends
+       here, so it is required even for a plugin that ships one language. Add a language by adding
+       Localization/Strings.<culture>.resx beside it (Strings.de.resx, Strings.pt-BR.resx).
+       A dotted key becomes a nested class: Widgets.Metronome.Name is Strings.Widgets.Metronome.Name(). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Actions.ShowGreeting.Name" xml:space="preserve">
+    <value>Show greeting</value>
+  </data>
+  <data name="Actions.ShowGreeting.Description" xml:space="preserve">
+    <value>Shows the greeting from the plugin settings as a notification.</value>
+  </data>
+  <data name="Actions.ShowGreeting.Repeat" xml:space="preserve">
+    <value>Repeat</value>
+  </data>
+  <data name="ConfigFlow.StepTitle" xml:space="preserve">
+    <value>My Plugin settings</value>
+  </data>
+  <data name="ConfigFlow.StepDescription" xml:space="preserve">
+    <value>Settings used by the plugin's actions.</value>
+  </data>
+  <data name="ConfigFlow.Greeting.Label" xml:space="preserve">
+    <value>Greeting</value>
+  </data>
+  <data name="ConfigFlow.Greeting.Description" xml:space="preserve">
+    <value>The text the Show greeting action displays.</value>
+  </data>
+  <data name="ConfigFlow.Errors.NoGreeting" xml:space="preserve">
+    <value>Enter a greeting.</value>
+  </data>
+</root>
