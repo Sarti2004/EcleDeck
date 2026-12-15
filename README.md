@@ -1,61 +1,41 @@
-# My Plugin
+<a href="https://macro-deck.app/store/com.sarti2004.ecledeck"><img alt="Open in the Macro Deck Store" src="https://assets.macro-deck.app/branding/Open%20in%20the%20Macro%20Deck%20Store%20Badge%20Dark.png" align="right" height="56"></a>
 
-A starter template for Macro Deck 3 plugins. It builds and runs as-is, and includes one working example of each common feature:
+# EcleDeck
 
-| Feature | File |
+An unofficial Macro Deck 3 plugin for the [ECLECTIC](https://www.orchestraltools.com/eclectic) DAW with ready-to-use tracks and articulation profiles. 
+
+## Actions
+
+| | |
 |---|---|
-| Entry point and DI setup | [src/Program.cs](src/Program.cs) |
-| Integration (actions, variables, config flow) | [src/PluginIntegration.cs](src/PluginIntegration.cs) |
-| Example action with a parameter | [src/Actions/ShowGreetingAction.cs](src/Actions/ShowGreetingAction.cs) |
-| Settings page (config flow) | [src/Integration/SettingsConfigFlow.cs](src/Integration/SettingsConfigFlow.cs) |
-| Stored settings model | [src/PluginSettings.cs](src/PluginSettings.cs) |
-| Localized strings | [src/Localization/Strings.resx](src/Localization/Strings.resx) |
-| Plugin identity and permissions | [src/manifest.json](src/manifest.json) |
-| Packaging targets | [src/macrodeck-build.json](src/macrodeck-build.json) |
+| **Run command** | Runs any command palette command. |
+| **Show tracks** | Switches the deck to the **ECLECTIC** profile, showing a button per track in the track's color. A tap selects the track; a long press opens its articulations. |
+| **Show articulations** | Switches the deck to the **ECLECTIC** profile, showing a button per articulation of the selected track. A tap switches the instrument to it, as a click in the track inspector does. (Needs an [articulation map](https://api.orchestral.tools/eclectic-helpdesk/#/midi-editing/articulations/articulation-maps)) |
 
-## Starting a new plugin
+## Eclectic Transport widget 
 
-1. Rename the project, replacing `MyPlugin` everywhere:
-   - `src/MyPlugin.csproj` (the file name, `RootNamespace` and `UserSecretsId`)
-   - the `namespace` / `using` lines in `src/**/*.cs`
-   - the `MyPlugin.csproj` arguments in `src/macrodeck-build.json`
-   - the `executable` paths (`runtimes/<rid>/MyPlugin.dll`) in `src/manifest.json`
-2. Edit `src/manifest.json`: `id` (reverse-DNS, e.g. `com.yourname.your-plugin`), `name`, `version`, `description`, `homepage`, `repository` and `publisher`.
-3. Keep only the `permissions` you use. The template uses `host:variables` and `host:config`. Other features need others, e.g. `events:publish` and `host:event-bindings` for triggers, `host:messaging` for the plugin message channel.
-4. Replace `src/Assets/icon.svg` and `src/Assets/icon.png`.
-5. Update `LICENSE` and this README.
-6. Delete the example action, variable and setting you don't need.
+Start, stop, play, record and loop, buttons plus **Tracks** and **Articulations**, which switch the deck it's on to that view of the ECLECTIC profile.
 
-## Adding things
+## Variables
 
-- **An action**: add a class implementing `IActionDefinition` under `src/Actions/`, then add it to the `_actions` list in `PluginIntegration`.
-- **A variable**: add a `VariableDefinition` to `PluginVariables`, and handle its id in `ReadAsync` (and `SetValueAsync` if it is writable).
-- **A setting**: add a key to `PluginSettings.Keys` (and to `Keys.All`), a property to the record, and a field in `SettingsConfigFlow.BuildSettingsStep`.
-- **A string**: add a `<data>` entry to `Strings.resx`. A dotted key becomes a nested class: `Actions.ShowGreeting.Name` is `Strings.Actions.ShowGreeting.Name()`.
-- **Assets shipped with the plugin**: add a `<Content … CopyToOutputDirectory="PreserveNewest" />` item in the `.csproj`, and list the file under `include` in `macrodeck-build.json`.
-- **Other capabilities** (events, issues, folder views, widgets, custom UI): implement the matching provider interface from `MacroDeck.Sdk` (`IEventProvider`, `IIntegrationIssueProvider`, `IFolderViewProvider`, `IWidgetTypeProvider`, `IUiProvider`, `IUiConfigFlowProvider`, …) on `PluginIntegration`.
+`eclectic_active_track` - The selected track's name, empty when none is selected. 
 
-## Building and running
+`eclectic_active_articulation` - The articulation the selected track plays, empty when it has none. 
 
-```sh
-dotnet tool restore
-dotnet build src/MyPlugin.csproj
-```
+`eclectic_playing`, `eclectic_recording`, `eclectic_loop` - The transport and cycle state. 
 
-To debug against a running Macro Deck, start the **Macro Deck - Real Host** launch profile ([src/Properties/launchSettings.json](src/Properties/launchSettings.json)). The plugin registers itself with the host at `http://127.0.0.1:8193`, and the credentials it receives are stored in `src/.macrodeck-dev-state/`, which is git-ignored.
+Note: Due to Api limitation tracks hidden or inside a collapsed folder can't be reached.
 
-## Building against a local SDK build
+## Settings
 
-Every Macro Deck package version comes from `MacroDeckSdkVersion` in [Directory.Packages.props](Directory.Packages.props). To build against SDK packages you packed locally, put them in `local-feed/` (git-ignored) as a NuGet source and run:
-
-```sh
-dotnet build src/MyPlugin.csproj -p:MacroDeckSdkVersion=<version>
-```
-
-## Releasing
-
-Publishing a GitHub release runs [.github/workflows/release.yml](.github/workflows/release.yml), which builds the targets in `src/macrodeck-build.json` and publishes the plugin using the release tag as the version and the release notes as the changelog.
+**Show folders** (on by default) - Off, the tracks view lists every track on one page, without folder buttons.
 
 ## License
 
 MIT License. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+This project is an independent third-party plugin and is not affiliated with, endorsed by, sponsored by, or otherwise associated with Orchestral Tools GmbH.
+
+Eclectic and Orchestral Tools are trademarks of Orchestral Tools GmbH. All product names, trademarks, and registered trademarks are the property of their respective owners.

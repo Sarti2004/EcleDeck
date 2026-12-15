@@ -16,28 +16,100 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Actions.ShowGreeting.Name" xml:space="preserve">
-    <value>Show greeting</value>
+  <data name="Actions.RunCommand.Name" xml:space="preserve">
+    <value>Run command</value>
   </data>
-  <data name="Actions.ShowGreeting.Description" xml:space="preserve">
-    <value>Shows the greeting from the plugin settings as a notification.</value>
+  <data name="Actions.RunCommand.Description" xml:space="preserve">
+    <value></value>
   </data>
-  <data name="Actions.ShowGreeting.Repeat" xml:space="preserve">
-    <value>Repeat</value>
+  <data name="Actions.RunCommand.Command" xml:space="preserve">
+    <value>Command</value>
   </data>
-  <data name="ConfigFlow.StepTitle" xml:space="preserve">
-    <value>My Plugin settings</value>
+  <data name="Actions.RunCommand.CommandDescription" xml:space="preserve">
+    <value>The command's exact name from the command palette. Start typing to search them.</value>
   </data>
-  <data name="ConfigFlow.StepDescription" xml:space="preserve">
-    <value>Settings used by the plugin's actions.</value>
+  <data name="Actions.RunCommand.CommandPlaceholder" xml:space="preserve">
+    <value>Play / Stop</value>
   </data>
-  <data name="ConfigFlow.Greeting.Label" xml:space="preserve">
-    <value>Greeting</value>
+  <data name="Actions.RunCommand.NoCommand" xml:space="preserve">
+    <value>Choose a command to run.</value>
   </data>
-  <data name="ConfigFlow.Greeting.Description" xml:space="preserve">
-    <value>The text the Show greeting action displays.</value>
+  <data name="Actions.ShowTracks.Name" xml:space="preserve">
+    <value>Show tracks</value>
   </data>
-  <data name="ConfigFlow.Errors.NoGreeting" xml:space="preserve">
-    <value>Enter a greeting.</value>
+  <data name="Actions.ShowTracks.Description" xml:space="preserve">
+    <value>Switches this deck to the tracks profile. A tap on a track selects it; a long press shows its articulations.</value>
+  </data>
+  <data name="Actions.ShowTracks.Unavailable" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="Actions.ShowArticulations.Name" xml:space="preserve">
+    <value>Show articulations</value>
+  </data>
+  <data name="Actions.ShowArticulations.Description" xml:space="preserve">
+    <value>Switches this deck to the articulations profile.</value>
+  </data>
+  <data name="Actions.ShowArticulations.Unavailable" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="Tracks.Title" xml:space="preserve">
+    <value>Tracks</value>
+  </data>
+  <data name="Tracks.Articulations" xml:space="preserve">
+    <value>Articulations</value>
+  </data>
+  <data name="Articulations.Tracks" xml:space="preserve">
+    <value>‹ Tracks</value>
+  </data>
+  <data name="Articulations.NoTrack" xml:space="preserve">
+    <value>No track selected</value>
+  </data>
+  <data name="Articulations.NoArticulations" xml:space="preserve">
+    <value>No articulations</value>
+  </data>
+  <data name="Transport.Name" xml:space="preserve">
+    <value>Eclectic Transport</value>
+  </data>
+  <data name="Transport.Description" xml:space="preserve">
+    <value>Plays, stops, records and loops in Eclectic. (Needs at least 2 cells across)</value>
+  </data>
+  <data name="Transport.Widen" xml:space="preserve">
+    <value>Make 2 cells wide</value>
+  </data>
+  <data name="Transport.NotRunning" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Transport.NoTrack" xml:space="preserve">
+    <value>No track selected</value>
+  </data>
+  <data name="Transport.Tracks" xml:space="preserve">
+    <value>Tracks</value>
+  </data>
+  <data name="Transport.Articulations" xml:space="preserve">
+    <value>Articulations</value>
+  </data>
+  <data name="Settings.StepTitle" xml:space="preserve">
+    <value>EcleDeck settings</value>
+  </data>
+  <data name="Settings.StepDescription" xml:space="preserve">
+    <value>How the Eclectic profile shows your project.</value>
+  </data>
+  <data name="Settings.ShowFolders.Label" xml:space="preserve">
+    <value>Show folders</value>
+  </data>
+  <data name="Settings.ShowFolders.Description" xml:space="preserve">
+    <value>On: folder tracks get a button that opens a page of their own. Off: every track is in one list.</value>
+  </data>
+  <data name="Deck.ProfileName" xml:space="preserve">
+    <value>ECLECTIC</value>
+  </data>
+  <data name="Deck.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Deck.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Deck.Exit" xml:space="preserve">
+    <value>Exit</value>
   </data>
 </root>

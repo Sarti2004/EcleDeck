@@ -3,8 +3,8 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <IsPackable>false</IsPackable>
-        <RootNamespace>MyPlugin</RootNamespace>
-        <UserSecretsId>MyPlugin-PluginDevelopment</UserSecretsId>
+        <RootNamespace>EcleDeck</RootNamespace>
+        <UserSecretsId>EcleDeck-PluginDevelopment</UserSecretsId>
         <TargetFrameworks>net10.0</TargetFrameworks>
     </PropertyGroup>
 

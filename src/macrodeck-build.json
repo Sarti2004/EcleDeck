@@ -5,7 +5,7 @@
       "executable": "dotnet",
       "arguments": [
         "publish",
-        "MyPlugin.csproj",
+        "EcleDeck.csproj",
         "-c",
         "Release",
         "-r",
@@ -20,7 +20,7 @@
       "executable": "dotnet",
       "arguments": [
         "publish",
-        "MyPlugin.csproj",
+        "EcleDeck.csproj",
         "-c",
         "Release",
         "-r",

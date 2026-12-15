@@ -1,25 +1,25 @@
 {
   "$schema": "https://schemas.macro-deck.app/plugin-manifest-v1.schema.json",
   "manifestVersion": 1,
-  "id": "com.example.my-plugin",
-  "name": "My Plugin",
+  "id": "com.sarti2004.ecledeck",
+  "name": "EcleDeck",
   "version": "0.1.0",
-  "description": "A starter plugin for Macro Deck.",
-  "homepage": "https://github.com/your-name/my-plugin",
-  "repository": "https://github.com/your-name/my-plugin.git",
+  "description": "Control the Eclectic DAW from Macro Deck: run commands, select tracks and switch articulations from the deck.",
+  "homepage": "https://github.com/Sarti2004/EcleDeck",
+  "repository": "https://github.com/Sarti2004/EcleDeck.git",
   "icon": "Assets/icon.png",
   "entrypoints": {
     "win-x64": {
-      "executable": "runtimes/win-x64/MyPlugin.dll",
+      "executable": "runtimes/win-x64/EcleDeck.dll",
       "runtime": { "kind": "FrameworkDependent", "dotnetVersion": "10.0" }
     },
     "osx-arm64": {
-      "executable": "runtimes/osx-arm64/MyPlugin.dll",
+      "executable": "runtimes/osx-arm64/EcleDeck.dll",
       "runtime": { "kind": "FrameworkDependent", "dotnetVersion": "10.0" }
     }
   },
   "publisher": {
-    "name": "Your Name"
+    "name": "Sarti2004"
   },
   "license": "MIT",
   "permissions": [

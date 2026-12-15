@@ -1,13 +1,24 @@
 using System.Globalization;
+using System.Text.Json;
 
-namespace MyPlugin.Actions;
+namespace EcleDeck.Actions;
 
 internal static class ActionParameters
 {
-	public static int ReadNumber<T>(IReadOnlyDictionary<string, T> parameters, string name, int min, int max, int fallback) =>
-		parameters.TryGetValue(name, out var value)
-			&& double.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-			&& double.IsFinite(number)
-				? (int)Math.Clamp(Math.Round(number), min, max)
-				: fallback;
+	public static string GetString(IReadOnlyDictionary<string, object> parameters, string name)
+	{
+		if (!parameters.TryGetValue(name, out var value))
+		{
+			return string.Empty;
+		}
+
+		var text = value switch
+		{
+			JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+			JsonElement { ValueKind: JsonValueKind.Null or JsonValueKind.Undefined } => null,
+			_ => Convert.ToString(value, CultureInfo.InvariantCulture),
+		};
+
+		return text?.Trim() ?? string.Empty;
+	}
 }

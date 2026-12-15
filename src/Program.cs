@@ -1,12 +1,13 @@
+using EcleDeck;
+using EcleDeck.Eclectic;
 using MacroDeck.Plugin.Hosting;
 using MacroDeck.Plugin.Serilog;
-using MyPlugin;
+using Microsoft.Extensions.DependencyInjection;
 
-// Identity, description and icon are not set here: they come from manifest.json at the content root.
 var builder = MacroDeckPlugin.CreatePlugin(args);
 
-// Register your own services here (builder.Services.AddSingleton<...>()); PluginIntegration gets them
-// through its constructor.
+builder.Services.AddSingleton<EclecticApi>();
+builder.Services.AddSingleton<EclecticState>();
 
 var plugin = builder
 	.UseMacroDeckLogging()
