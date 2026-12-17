@@ -52,6 +52,21 @@ internal sealed class EclecticApi : IDisposable
 			: null;
 	}
 
+	public async Task<string?> GetProjectPathAsync(CancellationToken cancellationToken = default)
+	{
+		var result = await CallAsync("get_workspaces", null, cancellationToken).ConfigureAwait(false);
+		if (result is not { ValueKind: JsonValueKind.Array } workspaces)
+		{
+			return null;
+		}
+
+		var path = workspaces.EnumerateArray()
+			.Where(workspace => workspace.ValueKind == JsonValueKind.Object && GetBool(workspace, "is_active"))
+			.Select(workspace => GetString(workspace, "file_name"))
+			.FirstOrDefault();
+		return string.IsNullOrEmpty(path) ? null : path;
+	}
+
 	public async Task<EclecticTransport> GetTransportAsync(CancellationToken cancellationToken = default)
 	{
 		var result = await CallAsync("get_transport_state", null, cancellationToken).ConfigureAwait(false);

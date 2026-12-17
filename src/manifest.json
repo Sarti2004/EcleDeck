@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "com.sarti2004.ecledeck",
   "name": "EcleDeck",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Control the Eclectic DAW from Macro Deck: run commands, select tracks and switch articulations from the deck.",
   "homepage": "https://github.com/Sarti2004/EcleDeck",
   "repository": "https://github.com/Sarti2004/EcleDeck.git",

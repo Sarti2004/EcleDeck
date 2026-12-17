@@ -52,6 +52,12 @@
   <data name="Actions.ShowArticulations.Unavailable" xml:space="preserve">
     <value>N/A</value>
   </data>
+  <data name="Actions.OpenLastProject.Name" xml:space="preserve">
+    <value>Open last project</value>
+  </data>
+  <data name="Actions.OpenLastProject.Description" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Tracks.Title" xml:space="preserve">
     <value>Tracks</value>
   </data>
@@ -76,8 +82,11 @@
   <data name="Transport.Widen" xml:space="preserve">
     <value>Make 2 cells wide</value>
   </data>
-  <data name="Transport.NotRunning" xml:space="preserve">
-    <value></value>
+  <data name="Transport.OpenProject" xml:space="preserve">
+    <value>Open {project}</value>
+  </data>
+  <data name="Transport.Opening" xml:space="preserve">
+    <value>Opening {project}…</value>
   </data>
   <data name="Transport.NoTrack" xml:space="preserve">
     <value>No track selected</value>

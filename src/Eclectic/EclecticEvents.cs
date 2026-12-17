@@ -32,6 +32,7 @@ internal sealed class EclecticEvents(ILogger logger) : IDisposable
 		"trackHierarchyChanged",
 		"projectOpened",
 		"projectClosed",
+		"projectSaved",
 		"workspaceTabChanged",
 		"activeArticulationChanged",
 		"pluginArticulationsChanged",

@@ -14,11 +14,23 @@ internal enum TransportButton
 	Loop,
 	Tracks,
 	Articulations,
+	OpenLastProject,
 }
 
-internal sealed record TransportView(bool Connected, bool Playing, bool Recording, bool Loop, string? Track, string? TrackColor, string? Articulation)
+internal sealed record TransportView(
+	bool Connected,
+	bool Playing,
+	bool Recording,
+	bool Loop,
+	string? Track,
+	string? TrackColor,
+	string? Articulation,
+	string? LastProject = null,
+	bool Opening = false)
 {
 	public static TransportView Disconnected { get; } = new(false, false, false, false, null, null, null);
+
+	public bool CanReopen => !Connected && LastProject is not null;
 }
 
 internal static class TransportWidgetView
@@ -36,6 +48,7 @@ internal static class TransportWidgetView
 	private static readonly Lit Playing = new("#1f5130", "#34c759");
 	private static readonly Lit Recording = new("#5a1f1f", RecordRed);
 	private static readonly Lit Looping = new("#5c4a14", "#ffd60a");
+	private static readonly Lit Reopening = new("#15324f", "#0a84ff");
 
 	private static readonly UiSize GlyphSize = UiSize.Capped(0.26, 31);
 	private static readonly UiSize LabelGlyphSize = UiSize.Capped(0.16, 19);
@@ -44,6 +57,8 @@ internal static class TransportWidgetView
 	private static readonly UiSize LabelSize = UiSize.Capped(0.11, 13);
 	private static readonly UiSize TrackSize = UiSize.Capped(0.13, 24);
 	private static readonly UiSize ArticulationSize = UiSize.Capped(0.1, 17);
+	private static readonly UiSize ReopenHeight = UiSize.Capped(0.3, 44);
+	private static readonly UiSize ReopenInset = UiSize.Capped(0.06, 12);
 
 	public static UiElement Build(UiState<TransportView> view, Action<TransportButton> press, UiSize safeArea) =>
 		new UiResponsive
@@ -82,33 +97,84 @@ internal static class TransportWidgetView
 				Align = UiComponentAlignments.Center,
 				Children =
 				[
-					new UiTextRun
+					WhenConnected(view, new UiTextRun
 					{
 						Key = "track",
-						Text = UiText.Optional(() => view.Value switch
-						{
-							{ Connected: false } => Strings.Transport.NotRunning(),
-							{ Track: { } track } => UiText.Of(track),
-							_ => Strings.Transport.NoTrack(),
-						}),
+						Text = UiText.Optional(() => view.Value.Track is { } track ? UiText.Of(track) : Strings.Transport.NoTrack()),
 						Color = UiValue.From(() => view.Value.TrackColor ?? Muted),
 						Size = TrackSize,
 						Weight = UiComponentTextWeights.SemiBold,
 						MaxLines = 1,
-					},
-					new UiTextRun
+					}),
+					WhenConnected(view, new UiTextRun
 					{
 						Key = "articulation",
 						Text = UiText.From(() => view.Value.Articulation ?? string.Empty),
 						Color = Muted,
 						Size = ArticulationSize,
 						MaxLines = 1,
-					},
+					}),
+					Reopen(view, press),
 				],
 			},
 			Transport(view, press),
 			Navigation(view, press, labelled: true),
 		]);
+
+	private static UiWhen WhenConnected(UiState<TransportView> view, UiElement element) =>
+		new() { Key = element.Key + "-when", Condition = () => view.Value.Connected, Content = () => element };
+
+	private static UiWhen Reopen(UiState<TransportView> view, Action<TransportButton> press) =>
+		new()
+		{
+			Key = "reopen-when",
+			Condition = () => view.Value.CanReopen,
+			Content = () => new UiStack
+			{
+				Key = "reopen-stack",
+				Align = UiComponentAlignments.Stretch,
+				Children =
+				[
+					new UiStack { Key = "reopen-inset", MainSize = Gap },
+					ReopenButton(view, press),
+				],
+			},
+		};
+
+	private static UiButton ReopenButton(UiState<TransportView> view, Action<TransportButton> press) =>
+		new()
+		{
+			Key = "reopen",
+			MainSize = ReopenHeight,
+			Direction = UiComponentDirections.Horizontal,
+			Corner = UiComponentButtonCorners.Tile,
+			Justify = UiComponentJustify.Start,
+			Align = UiComponentAlignments.Center,
+			Gap = 0.04,
+			Background = Reopening.Background,
+			BorderStyle = UiValue.From(() => view.Value.Opening ? UiComponentBorderStyles.Comet : UiComponentBorderStyles.Static),
+			BorderColor = Reopening.Border,
+			Events = [UiEventHandler.On(UiComponentEvents.Press, () => press(TransportButton.OpenLastProject))],
+			Children =
+			[
+				new UiStack { Key = "inset", MainSize = ReopenInset },
+				new UiIcon { Key = "icon", Icon = UiValue.From(() => view.Value.Opening ? "refresh" : "folder"), Size = LabelGlyphSize, Color = Glyph },
+				new UiTextRun
+				{
+					Key = "label",
+					Text = UiText.Optional(() => view.Value switch
+					{
+						{ LastProject: { } project, Opening: true } => Strings.Transport.Opening(LocalizedText.FromLiteral(project)),
+						{ LastProject: { } project } => Strings.Transport.OpenProject(LocalizedText.FromLiteral(project)),
+						_ => UiText.None(),
+					}),
+					Size = ArticulationSize,
+					Weight = UiComponentTextWeights.SemiBold,
+					Color = Glyph,
+					MaxLines = 1,
+				},
+			],
+		};
 
 	private static UiStack Row(UiState<TransportView> view, Action<TransportButton> press) =>
 		Line("row", fill: false, children: [.. TransportKeys(view, press), .. NavigationKeys(view, press, labelled: false)]);

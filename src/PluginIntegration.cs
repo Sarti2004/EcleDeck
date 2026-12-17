@@ -3,6 +3,7 @@ using EcleDeck.Actions;
 using EcleDeck.Articulations;
 using EcleDeck.Decks;
 using EcleDeck.Eclectic;
+using EcleDeck.Projects;
 using EcleDeck.Settings;
 using EcleDeck.Tracks;
 using EcleDeck.Transport;
@@ -55,6 +56,7 @@ internal sealed class PluginIntegration :
 	private readonly TrackDeck _tracks;
 	private readonly ArticulationDeck _articulations;
 	private readonly DeckController _deck;
+	private readonly LastProject _lastProject;
 	private readonly TransportWidget _transport;
 	private readonly IPluginCatalogNotifier _catalogNotifier;
 	private readonly ILogger _logger;
@@ -75,8 +77,9 @@ internal sealed class PluginIntegration :
 		_tracks = new TrackDeck(api, state, TrackLabels, () => _settings.ShowFolders, logger);
 		_articulations = new ArticulationDeck(api, state, ArticulationLabels, logger);
 		_deck = new DeckController(state, _tracks, _articulations, _switcher);
-		_transport = new TransportWidget(api, state, _deck, logger);
-		Actions = [new RunCommandAction(api), new ShowTracksAction(_deck), new ShowArticulationsAction(_deck)];
+		_lastProject = new LastProject(state, logger);
+		_transport = new TransportWidget(api, state, _lastProject, _deck, logger);
+		Actions = [new RunCommandAction(api), new ShowTracksAction(_deck), new ShowArticulationsAction(_deck), new OpenLastProjectAction(_lastProject)];
 
 		_state.Changed += OnStateChanged;
 		_deck.Changed += RefreshProfiles;
@@ -112,6 +115,7 @@ internal sealed class PluginIntegration :
 	{
 		_context = context;
 		_settings = await ReadSettingsAsync(context).ConfigureAwait(false);
+		await _lastProject.LoadAsync(context.Storage).ConfigureAwait(false);
 		_tracks.Refresh();
 		_switcher.Attach(context.Deck);
 		_state.Start();
@@ -144,6 +148,7 @@ internal sealed class PluginIntegration :
 		_deck.Changed -= RefreshProfiles;
 		_switcher.Detach();
 		_transport.Dispose();
+		_lastProject.Dispose();
 		_deck.Dispose();
 		_tracks.Dispose();
 		_articulations.Dispose();

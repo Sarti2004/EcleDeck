@@ -7,9 +7,10 @@ internal sealed record EclecticSnapshot(
 	EclecticSelection? Selection,
 	EclecticTransport Transport,
 	IReadOnlyList<EclecticTrack> Tracks,
-	EclecticArticulations? Articulations)
+	EclecticArticulations? Articulations,
+	string? ProjectPath)
 {
-	public static EclecticSnapshot Disconnected { get; } = new(false, null, new EclecticTransport(false, false, false), [], null);
+	public static EclecticSnapshot Disconnected { get; } = new(false, null, new EclecticTransport(false, false, false), [], null, null);
 }
 
 internal sealed class EclecticState : IDisposable
@@ -22,7 +23,8 @@ internal sealed class EclecticState : IDisposable
 		Transport = 2,
 		Tracks = 4,
 		Articulations = 8,
-		All = Selection | Transport | Tracks | Articulations,
+		Project = 16,
+		All = Selection | Transport | Tracks | Articulations | Project,
 	}
 
 	private readonly EclecticApi _api;
@@ -112,6 +114,7 @@ internal sealed class EclecticState : IDisposable
 			// some mess, as it doesn't report transport changes, migth be improved later
 			"transportBeatChanged" => Snapshot.Transport.IsPlaying ? Parts.None : Parts.Transport,
 			"selectedTracksChanged" => Parts.Selection,
+			"projectSaved" => Parts.Project,
 			"activeArticulationChanged" or "pluginArticulationsChanged" or "articulationMapApplied"
 				or "trackInstrumentLoaded" or "trackInstrumentReplaced" or "trackInstrumentUnloaded" =>
 				AboutSelection(received) ? Parts.Articulations : Parts.None,
@@ -187,6 +190,11 @@ internal sealed class EclecticState : IDisposable
 			if (parts.HasFlag(Parts.Articulations) || next.Selection?.Handle != next.Articulations?.TrackHandle)
 			{
 				next = next with { Articulations = await ReadArticulationsAsync(next.Selection, current.Articulations).ConfigureAwait(false) };
+			}
+
+			if (parts.HasFlag(Parts.Project))
+			{
+				next = next with { ProjectPath = await _api.GetProjectPathAsync().ConfigureAwait(false) };
 			}
 		}
 		catch (EclecticException ex)

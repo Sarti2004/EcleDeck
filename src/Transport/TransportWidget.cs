@@ -1,5 +1,6 @@
 using EcleDeck.Decks;
 using EcleDeck.Eclectic;
+using EcleDeck.Projects;
 using MacroDeck.Localization;
 using MacroDeck.Sdk.Ui;
 using MacroDeck.Sdk.Widgets;
@@ -26,32 +27,41 @@ internal sealed class TransportWidget : IDisposable
 
 	private readonly EclecticApi _api;
 	private readonly EclecticState _state;
+	private readonly LastProject _lastProject;
 	private readonly DeckController _deck;
 	private readonly ILogger _logger;
+	private readonly Lock _lock = new();
 	private readonly UiState<TransportView> _view;
 
-	public TransportWidget(EclecticApi api, EclecticState state, DeckController deck, ILogger logger)
+	public TransportWidget(EclecticApi api, EclecticState state, LastProject lastProject, DeckController deck, ILogger logger)
 	{
 		_api = api;
 		_state = state;
+		_lastProject = lastProject;
 		_deck = deck;
 		_logger = logger.ForContext<TransportWidget>();
-		_view = new UiState<TransportView>(Read(state.Snapshot));
+		_view = new UiState<TransportView>(Read());
 		_state.Changed += OnStateChanged;
+		_lastProject.Changed += Refresh;
 	}
 
 	public static WidgetTypeDescriptor Descriptor { get; } =
 		new(TypeId, Strings.Transport.Name(), Strings.Transport.Description());
 
-	public void Dispose() => _state.Changed -= OnStateChanged;
+	public void Dispose()
+	{
+		_state.Changed -= OnStateChanged;
+		_lastProject.Changed -= Refresh;
+	}
 
 	public IUiSession Open(UiSurface surface) => new Session(this, surface);
 
-	private static TransportView Read(EclecticSnapshot snapshot)
+	private TransportView Read()
 	{
+		var snapshot = _state.Snapshot;
 		if (!snapshot.Connected)
 		{
-			return TransportView.Disconnected;
+			return TransportView.Disconnected with { LastProject = _lastProject.Name, Opening = _lastProject.Opening };
 		}
 
 		var track = snapshot.Selection;
@@ -67,12 +77,17 @@ internal sealed class TransportWidget : IDisposable
 			articulations?.Active);
 	}
 
-	private void OnStateChanged(EclecticSnapshot snapshot)
+	private void OnStateChanged(EclecticSnapshot snapshot) => Refresh();
+
+	private void Refresh()
 	{
-		var next = Read(snapshot);
-		if (next != _view.Peek())
+		lock (_lock)
 		{
-			_view.Value = next;
+			var next = Read();
+			if (next != _view.Peek())
+			{
+				_view.Value = next;
+			}
 		}
 	}
 
@@ -87,6 +102,9 @@ internal sealed class TransportWidget : IDisposable
 					break;
 				case TransportButton.Articulations:
 					await _deck.OpenAsync(DeckView.Articulations, origin?.ClientId).ConfigureAwait(false);
+					break;
+				case TransportButton.OpenLastProject:
+					_lastProject.Open();
 					break;
 				default:
 					await _api.RunCommandAsync(Command(button)).ConfigureAwait(false);

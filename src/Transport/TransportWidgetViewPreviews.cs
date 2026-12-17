@@ -18,7 +18,6 @@ internal static class TransportWidgetViewPreviews
 
 	[UiPreview("ECLECTIC closed", Profile = UiPreviewProfiles.Widget)]
 	public static UiElement Closed() => Build(TransportView.Disconnected);
-
 	private static UiElement Build(TransportView view) =>
 		TransportWidgetView.Build(new UiState<TransportView>(view), _ => { }, UiWidgetSafeArea.For(UiWidgetSafeArea.DefaultCornerRadius));
 }
