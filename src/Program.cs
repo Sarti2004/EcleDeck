@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 var builder = MacroDeckPlugin.CreatePlugin(args);
 
 builder.Services.AddSingleton<EclecticApi>();
+builder.Services.AddSingleton<EclecticEvents>();
 builder.Services.AddSingleton<EclecticState>();
 
 var plugin = builder

@@ -20,9 +20,13 @@ internal sealed record EclecticArticulations(int TrackHandle, IReadOnlyList<stri
 	public string? Active => ActiveIndex >= 0 && ActiveIndex < Names.Count ? Names[ActiveIndex] : null;
 }
 
+internal sealed record EclecticEventInfo(string Name, IReadOnlyList<string> Args);
+
 internal sealed class EclecticApi : IDisposable
 {
 	public const int Port = 17525;
+
+	private static readonly Uri EventCatalog = new($"http://127.0.0.1:{Port}/events");
 
 	private const string SelectNextTrackCommand = "Select Next Track";
 	private const string SelectPreviousTrackCommand = "Select Previous Track";
@@ -161,6 +165,38 @@ internal sealed class EclecticApi : IDisposable
 		throw new EclecticException("The track can't be reached.");
 	}
 
+	public async Task<IReadOnlyList<EclecticEventInfo>> GetEventCatalogAsync(CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			using var response = await _http.GetAsync(EventCatalog, cancellationToken).ConfigureAwait(false);
+			response.EnsureSuccessStatusCode();
+			await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+			using var body = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+
+			return body.RootElement.ValueKind == JsonValueKind.Object
+				&& body.RootElement.TryGetProperty("events", out var events)
+				&& events.ValueKind == JsonValueKind.Array
+					? [.. events.EnumerateArray()
+						.Where(entry => entry.ValueKind == JsonValueKind.Object)
+						.Select(entry => new EclecticEventInfo(GetString(entry, "event"), GetStrings(entry, "args")))
+						.Where(entry => entry.Name.Length > 0)]
+					: [];
+		}
+		catch (HttpRequestException ex)
+		{
+			throw new EclecticException($"Eclectic is not reachable on port {Port}.", ex);
+		}
+		catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw new EclecticException("Eclectic did not list its events in time.", ex);
+		}
+		catch (JsonException ex)
+		{
+			throw new EclecticException("Eclectic sent an unreadable event list.", ex);
+		}
+	}
+
 	public void Dispose() => _http.Dispose();
 
 	private async Task<JsonElement?> CallAsync(string function, object? arguments, CancellationToken cancellationToken)
@@ -213,6 +249,11 @@ internal sealed class EclecticApi : IDisposable
 
 	private static string GetString(JsonElement element, string name) =>
 		element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : string.Empty;
+
+	private static IReadOnlyList<string> GetStrings(JsonElement element, string name) =>
+		element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array
+			? [.. value.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String).Select(item => item.GetString()!)]
+			: [];
 
 	private static int GetInt(JsonElement element, string name) =>
 		element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : 0;

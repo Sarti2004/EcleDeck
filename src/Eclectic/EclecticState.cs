@@ -37,11 +37,11 @@ internal sealed class EclecticState : IDisposable
 	private int _pending;
 	private int _refreshing;
 
-	public EclecticState(EclecticApi api, ILogger logger)
+	public EclecticState(EclecticApi api, EclecticEvents events, ILogger logger)
 	{
 		_api = api;
 		_logger = logger.ForContext<EclecticState>();
-		_events = new EclecticEvents(logger);
+		_events = events;
 		_events.Connected += OnConnected;
 		_events.Disconnected += OnDisconnected;
 		_events.Received += OnReceived;
@@ -92,7 +92,12 @@ internal sealed class EclecticState : IDisposable
 		}
 	}
 
-	public void Dispose() => _events.Dispose();
+	public void Dispose()
+	{
+		_events.Connected -= OnConnected;
+		_events.Disconnected -= OnDisconnected;
+		_events.Received -= OnReceived;
+	}
 
 	private void OnConnected()
 	{

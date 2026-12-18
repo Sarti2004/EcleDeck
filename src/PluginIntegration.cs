@@ -7,11 +7,14 @@ using EcleDeck.Projects;
 using EcleDeck.Settings;
 using EcleDeck.Tracks;
 using EcleDeck.Transport;
+using EcleDeck.Triggers;
 using MacroDeck.Localization;
 using MacroDeck.Plugin.Hosting.Integrations.HostApis;
+using MacroDeck.Plugin.Protocol.Handshake;
 using MacroDeck.Sdk;
 using MacroDeck.Sdk.Actions;
 using MacroDeck.Sdk.ConfigFlow;
+using MacroDeck.Sdk.Events;
 using MacroDeck.Sdk.Profiles;
 using MacroDeck.Sdk.Ui;
 using MacroDeck.Sdk.Variables;
@@ -29,6 +32,8 @@ internal sealed class PluginIntegration :
 	IWidgetTypeProvider,
 	IUiProvider,
 	IConfigFlowProvider,
+	IEventProvider,
+	IDynamicEventOptionsProvider,
 	IDisposable
 {
 	private const string ActiveTrackId = "active-track";
@@ -58,6 +63,7 @@ internal sealed class PluginIntegration :
 	private readonly DeckController _deck;
 	private readonly LastProject _lastProject;
 	private readonly TransportWidget _transport;
+	private readonly EclecticEventTrigger _trigger;
 	private readonly IPluginCatalogNotifier _catalogNotifier;
 	private readonly ILogger _logger;
 
@@ -68,7 +74,7 @@ internal sealed class PluginIntegration :
 	private volatile string? _transportType;
 	private volatile PluginSettings _settings = PluginSettings.Default;
 
-	public PluginIntegration(EclecticApi api, EclecticState state, IPluginCatalogNotifier catalogNotifier, ILogger logger)
+	public PluginIntegration(EclecticApi api, EclecticState state, EclecticEvents events, IPluginCatalogNotifier catalogNotifier, ILogger logger)
 	{
 		_state = state;
 		_catalogNotifier = catalogNotifier;
@@ -79,6 +85,11 @@ internal sealed class PluginIntegration :
 		_deck = new DeckController(state, _tracks, _articulations, _switcher);
 		_lastProject = new LastProject(state, logger);
 		_transport = new TransportWidget(api, state, _lastProject, _deck, logger);
+		_trigger = new EclecticEventTrigger(
+			api,
+			events,
+			() => catalogNotifier.CatalogChanged(CapabilityKinds.Events, "provider", "Eclectic event list read"),
+			logger);
 		Actions = [new RunCommandAction(api), new ShowTracksAction(_deck), new ShowArticulationsAction(_deck), new OpenLastProjectAction(_lastProject)];
 
 		_state.Changed += OnStateChanged;
@@ -118,6 +129,7 @@ internal sealed class PluginIntegration :
 		await _lastProject.LoadAsync(context.Storage).ConfigureAwait(false);
 		_tracks.Refresh();
 		_switcher.Attach(context.Deck);
+		_trigger.Attach(context.Events);
 		_state.Start();
 	}
 
@@ -137,6 +149,7 @@ internal sealed class PluginIntegration :
 	public Task ShutdownAsync()
 	{
 		_switcher.Detach();
+		_trigger.Detach();
 		_context = null;
 		_sink = null;
 		return Task.CompletedTask;
@@ -148,11 +161,17 @@ internal sealed class PluginIntegration :
 		_deck.Changed -= RefreshProfiles;
 		_switcher.Detach();
 		_transport.Dispose();
+		_trigger.Dispose();
 		_lastProject.Dispose();
 		_deck.Dispose();
 		_tracks.Dispose();
 		_articulations.Dispose();
 	}
+
+	public IReadOnlyList<EventDefinition> EventDefinitions => _trigger.Definitions;
+
+	public Task<DynamicOptionsResult> GetEventOptionsAsync(EventOptionsContext context, CancellationToken cancellationToken) =>
+		_trigger.GetOptionsAsync(context, cancellationToken);
 
 	public IReadOnlyList<VirtualProfileDescriptor> GetProfiles() => _deck.Profiles;
 

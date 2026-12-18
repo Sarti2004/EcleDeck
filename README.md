@@ -17,6 +17,11 @@ An unofficial Macro Deck 3 plugin for the [ECLECTIC](https://www.orchestraltools
 
 Start, stop, play, record and loop, buttons plus **Tracks** and **Articulations**, which switch the deck it's on to that view of the ECLECTIC profile.
 
+## Events
+
+**Eclectic event** - Add it as an event trigger and pick any of Eclectic's [events](https://api.orchestral.tools/docs/eclectic-http-api/#events) by name. The event's arguments are available to the actions it runs, e.g. `{{ event.event_name }}`. 
+Use it to switch profile/folder or run actions when a specific event occurs in Eclectic (e.g., when recording starts/stops).
+
 ## Variables
 
 `eclectic_active_track` - The selected track's name, empty when none is selected. 

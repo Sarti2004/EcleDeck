@@ -58,6 +58,24 @@
   <data name="Actions.OpenLastProject.Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Events.EclecticEvent.Name" xml:space="preserve">
+    <value>Eclectic event</value>
+  </data>
+  <data name="Events.EclecticEvent.Description" xml:space="preserve">
+    <value>Fires when the chosen event happens in Eclectic. Its arguments are available to the actions it runs (as event.{name}).</value>
+  </data>
+  <data name="Events.EclecticEvent.EventName" xml:space="preserve">
+    <value>Event name</value>
+  </data>
+  <data name="Events.EclecticEvent.EventNameDescription" xml:space="preserve">
+    <value>The event's exact name from Eclectic's event list.</value>
+  </data>
+  <data name="Events.EclecticEvent.EventNamePlaceholder" xml:space="preserve">
+    <value>transportStopped</value>
+  </data>
+  <data name="Events.EclecticEvent.NotRunning" xml:space="preserve">
+    <value>Start Eclectic to list its events.</value>
+  </data>
   <data name="Tracks.Title" xml:space="preserve">
     <value>Tracks</value>
   </data>
