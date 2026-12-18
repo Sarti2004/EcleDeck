@@ -62,7 +62,7 @@
     <value>Eclectic event</value>
   </data>
   <data name="Events.EclecticEvent.Description" xml:space="preserve">
-    <value>Fires when the chosen event happens in Eclectic. Its arguments are available to the actions it runs (as event.{name}).</value>
+    <value>Fires when the chosen event happens in Eclectic. Its arguments are available to the actions it runs (as event.*).</value>
   </data>
   <data name="Events.EclecticEvent.EventName" xml:space="preserve">
     <value>Event name</value>
