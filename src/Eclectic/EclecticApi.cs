@@ -1,10 +1,15 @@
 using System.Net;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace EcleDeck.Eclectic;
 
-internal sealed class EclecticException(string message, Exception? inner = null) : Exception(message, inner);
+internal sealed class EclecticException(string message, Exception? inner = null, bool unsupported = false) : Exception(message, inner)
+{
+	// Compatibility flag as ther are new functions in new Eclectic version
+	public bool Unsupported => unsupported;
+}
 
 internal sealed record EclecticTransport(bool IsPlaying, bool IsRecording, bool CycleEnabled);
 
@@ -28,8 +33,12 @@ internal sealed class EclecticApi : IDisposable
 
 	private static readonly Uri EventCatalog = new($"http://127.0.0.1:{Port}/events");
 
+	private static readonly JsonSerializerOptions RequestJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
 	private const string SelectNextTrackCommand = "Select Next Track";
 	private const string SelectPreviousTrackCommand = "Select Previous Track";
+
+	private volatile bool _stepToTracks;
 
 	private readonly HttpClient _http = new()
 	{
@@ -127,6 +136,24 @@ internal sealed class EclecticApi : IDisposable
 
 	public async Task SelectTrackAsync(int handle, CancellationToken cancellationToken = default)
 	{
+		if (!_stepToTracks)
+		{
+			try
+			{
+				await CallAsync("select_track", new { track_handle = handle }, cancellationToken).ConfigureAwait(false);
+				return;
+			}
+			catch (EclecticException ex) when (ex.Unsupported)
+			{
+				_stepToTracks = true;
+			}
+		}
+
+		await StepToTrackAsync(handle, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task StepToTrackAsync(int handle, CancellationToken cancellationToken)
+	{
 		var order = (await GetTracksAsync(cancellationToken).ConfigureAwait(false)).Select(track => track.Handle).ToList();
 		var target = order.IndexOf(handle);
 		if (target < 0)
@@ -134,7 +161,6 @@ internal sealed class EclecticApi : IDisposable
 			throw new EclecticException("The track no longer exists.");
 		}
 
-		// can't select the track directly, might be improved later.
 		var current = (await GetSelectedTrackAsync(cancellationToken).ConfigureAwait(false))?.Handle;
 		bool? forward = null;
 		for (var step = 0; step <= order.Count; step++)
@@ -201,7 +227,7 @@ internal sealed class EclecticApi : IDisposable
 
 	private async Task<JsonElement?> CallAsync(string function, object? arguments, CancellationToken cancellationToken)
 	{
-		using var content = new StringContent(JsonSerializer.Serialize(arguments ?? new { }), Encoding.UTF8, "application/json");
+		using var content = new StringContent(JsonSerializer.Serialize(arguments ?? new { }, RequestJson), Encoding.UTF8, "application/json");
 
 		HttpResponseMessage response;
 		try
@@ -221,7 +247,7 @@ internal sealed class EclecticApi : IDisposable
 		{
 			if (response.StatusCode == HttpStatusCode.NotFound)
 			{
-				throw new EclecticException($"Eclectic does not support {function}.");
+				throw new EclecticException($"Eclectic does not support {function}.", unsupported: true);
 			}
 
 			await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
