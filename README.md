@@ -10,6 +10,7 @@ An unofficial Macro Deck 3 plugin for the [ECLECTIC](https://www.orchestraltools
 |---|---|
 | **Run command** | Runs any command palette command. |
 | **Open last project** |  |
+| **Set output device** | Switches ECLECTIC's audio output device. Fill in **Switch back to** to toggle between two devices. |
 | **Show tracks** | Switches the deck to the **ECLECTIC** profile, showing a button per track in the track's color. A tap selects the track; a long press opens its articulations. |
 | **Show articulations** | Switches the deck to the **ECLECTIC** profile, showing a button per articulation of the selected track. A tap switches the instrument to it, as a click in the track inspector does. (Needs an [articulation map](https://api.orchestral.tools/eclectic-helpdesk/#/midi-editing/articulations/articulation-maps)) |
 

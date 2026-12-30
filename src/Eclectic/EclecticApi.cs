@@ -25,6 +25,8 @@ internal sealed record EclecticArticulations(int TrackHandle, IReadOnlyList<stri
 	public string? Active => ActiveIndex >= 0 && ActiveIndex < Names.Count ? Names[ActiveIndex] : null;
 }
 
+internal sealed record EclecticAudioOutputs(IReadOnlyList<string> Names, string Current);
+
 internal sealed record EclecticEventInfo(string Name, IReadOnlyList<string> Args);
 
 internal sealed class EclecticApi : IDisposable
@@ -56,6 +58,23 @@ internal sealed class EclecticApi : IDisposable
 			? [.. names.EnumerateArray().Where(name => name.ValueKind == JsonValueKind.String).Select(name => name.GetString()!)]
 			: [];
 	}
+
+	public async Task<EclecticAudioOutputs> GetAudioOutputsAsync(CancellationToken cancellationToken = default)
+	{
+		var result = await CallAsync("list_audio_devices", null, cancellationToken).ConfigureAwait(false);
+		if (result is not { ValueKind: JsonValueKind.Object } devices)
+		{
+			return new EclecticAudioOutputs([], string.Empty);
+		}
+
+		IReadOnlyList<string> names = devices.TryGetProperty("outputs", out var outputs) && outputs.ValueKind == JsonValueKind.Array
+			? [.. outputs.EnumerateArray().Select(output => GetString(output, "name")).Where(name => name.Length > 0).Distinct(StringComparer.Ordinal)]
+			: [];
+		return new EclecticAudioOutputs(names, GetString(devices, "current_output"));
+	}
+
+	public Task SetAudioOutputAsync(string name, CancellationToken cancellationToken = default) =>
+		CallAsync("set_setting", new { key = "audio_output_device", value = name }, cancellationToken);
 
 	public async Task<EclecticSelection?> GetSelectedTrackAsync(CancellationToken cancellationToken = default)
 	{

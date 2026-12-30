@@ -90,7 +90,7 @@ internal sealed class PluginIntegration :
 			events,
 			() => catalogNotifier.CatalogChanged(CapabilityKinds.Events, "provider", "Eclectic event list read"),
 			logger);
-		Actions = [new RunCommandAction(api), new ShowTracksAction(_deck), new ShowArticulationsAction(_deck), new OpenLastProjectAction(_lastProject)];
+		Actions = [new RunCommandAction(api), new ShowTracksAction(_deck), new ShowArticulationsAction(_deck), new OpenLastProjectAction(_lastProject), new SetOutputDeviceAction(api)];
 
 		_state.Changed += OnStateChanged;
 		_deck.Changed += RefreshProfiles;

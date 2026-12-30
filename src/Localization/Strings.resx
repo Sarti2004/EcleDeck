@@ -58,6 +58,27 @@
   <data name="Actions.OpenLastProject.Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Actions.SetOutputDevice.Name" xml:space="preserve">
+    <value>Set output device</value>
+  </data>
+  <data name="Actions.SetOutputDevice.Description" xml:space="preserve">
+    <value>Switches Eclectic's audio output(and monitoring chain)).</value>
+  </data>
+  <data name="Actions.SetOutputDevice.Device" xml:space="preserve">
+    <value>Output device</value>
+  </data>
+  <data name="Actions.SetOutputDevice.DeviceDescription" xml:space="preserve">
+    <value>Name of device in Eclectic's audio settings.</value>
+  </data>
+  <data name="Actions.SetOutputDevice.Alternate" xml:space="preserve">
+    <value>Switch back to</value>
+  </data>
+  <data name="Actions.SetOutputDevice.AlternateDescription" xml:space="preserve">
+    <value>Optional. Makes this a toggle.</value>
+  </data>
+  <data name="Actions.SetOutputDevice.NoDevice" xml:space="preserve">
+    <value>Choose an output device.</value>
+  </data>
   <data name="Events.EclecticEvent.Name" xml:space="preserve">
     <value>Eclectic event</value>
   </data>
